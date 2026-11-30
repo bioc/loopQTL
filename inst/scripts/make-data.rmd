@@ -1,7 +1,7 @@
 ## -----------------------------------------------------------------------------
 ## inst/scripts/make-data.R
 ##
-## The documentation below is based on publicly avaiable data on GEO
+## The documentation below is based on publicly available data on GEO
 ## and on intermediate files that are too large to distribute with the 
 ## package, so the script is NOT intended to be run end-to-end.
 ## It records what was done, from what
@@ -10,7 +10,7 @@
 ## with appropriate access.
 ##
 ## All example files cover a demonstration region on chromosome 2
-## (chr2:171,900,000-172,700,000, hg38) in 10 pseudeo samples C42B MicroC
+## (chr2:171,900,000-172,700,000, hg38) in 10 pseudo samples C42B MicroC
 ## data, which is downloaded from GSE205000.
 
 ## 1. Hi-C contact matrices: inst/extdata/example_hic/sample*.hic
@@ -18,7 +18,7 @@
 ## Source
 ## ------
 ## Paired-end Micro-C data of C42B cell line were
-## obtained from GEO databse under the session ID GSE205000.
+## obtained from GEO databse under the accession ID GSE205000.
 ##
 ## Preprocessing
 ## -------------
@@ -72,7 +72,7 @@
 ##
 ## Source and method
 ## -----------------
-## Per-sample significant chromatin loops were called from the origianl C42B .hic
+## Per-sample significant chromatin loops were called from the original C42B .hic
 ## file using FitHiC. Only long range loops (anchor distance > 30KB) with significance
 ## (q-value <= 0.05) were kept for the loopQTL analysis demo. The loops were randomly 
 ## selected and edited with following code.
@@ -103,43 +103,30 @@
 ## 3. Genotypes: inst/extdata/example.vcf.gz (+ .tbi)
 ## =============================================================================
 ##
-## A pseudeo genotype vcf was made following below code:
+## A fully pseudo genotype VCF was built from scratch for the 10 pseudo
+## samples.
 ##
-## Sketch (bash):
-##
-##   # Source: 54-sample WGS VCF matched to the public mCRPC Hi-C samples,
-##   #         indexed with tabix (hg38 coordinates).
-##   SRC=101mCRPC_fromWGS_HiC_4bed.vcf.gz
-##
-##   # 1. Pick the first 10 samples from the source header and map their
-##   #    original IDs to sample1..sample10.
-##   zcat $SRC | grep "^#CHROM" | cut -f10- | tr "\t" "\n" | head -n 10 \
-##       | awk 'BEGIN{i=1} {print $0"\tsample"i; i++}' > rename.tsv
-##   IDS=$(cut -f1 rename.tsv | paste -sd,)
-##
-##   # 2. Subset to chr2 and those 10 samples, then reheader with sample*
-##   bcftools view -r chr2 -s $IDS $SRC -Ou \
-##     | bcftools reheader -s rename.tsv \
-##     | bcftools view -Oz -o chr2_pseudo_realGT.vcf.gz
-##   tabix -p vcf chr2_pseudo_realGT.vcf.gz
-##
-##   # 3. Randomize genotypes: for each (SNP, sample), draw GT uniformly
-##   #    from {0/0, 0/1, 1/1} so each SNP has ~33/33/33 proportions;
-##   #    strip all other FORMAT fields so only GT remains.
-##   zcat chr2_pseudo_realGT.vcf.gz \
+## For convenience, a ready-to-fill empty-genotypes VCF is shipped at
+## inst/scripts/empty_genotypes.vcf.gz (bgzipped, tabix-indexed). It has SNP
+## info at the demo region with 10 pseudo samples without actual genotype info. 
+## 
+## The inst/extdata/example.vcf.gz is generated following below code:
+##   EMPTY_VCF=inst/scripts/empty_genotypes.vcf.gz
+##   zcat "$EMPTY_VCF" \
 ##     | awk 'BEGIN { srand(42); gt[0]="0/0"; gt[1]="0/1"; gt[2]="1/1" }
 ##            /^#/ { print; next }
 ##            { printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\tGT",
 ##                     $1,$2,$3,$4,$5,$6,$7,$8
 ##              for (i=10; i<=NF; i++) { r=int(rand()*3); printf "\t%s", gt[r] }
 ##              printf "\n" }' \
-##     | bgzip -c > chr2_pseudo.vcf.gz
-##   tabix -p vcf chr2_pseudo.vcf.gz
-##
-##   # 4. Subset to the demo region chr2:171.9-172.7 Mb
-##   bcftools view -r chr2:171900000-172700000 chr2_pseudo.vcf.gz -Oz \
-##       -o inst/extdata/example.vcf.gz
+##     | bgzip -c > inst/extdata/example.vcf.gz
 ##   tabix -p vcf inst/extdata/example.vcf.gz
+## 
+## Please note that the genotypes are drawn at random, so running above code 
+## locally will not necessarily reproduce the exact `inst/extdata/example.vcf.gz`
+## with the package. To reproduce the vignette plots and function examples,
+## please use the provided `example.vcf.gz` as-is rather than a re-randomized
+## copy.
 
 ## =============================================================================
 ## 4. Gene annotation: inst/extdata/example.gtf.gz
