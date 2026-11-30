@@ -106,8 +106,8 @@
 ## A fully pseudo genotype VCF was built from scratch for the 10 pseudo
 ## samples.
 ##
-## For convenience, a ready-to-fill empty-genotypes VCF is shipped at
-## inst/scripts/empty_genotypes.vcf.gz (bgzipped, tabix-indexed). It has SNP
+## For reference, a ready-to-fill empty-genotypes VCF is provided at
+## inst/scripts/empty_genotypes.vcf.gz. It has SNP
 ## info at the demo region with 10 pseudo samples without actual genotype info. 
 ## 
 ## The inst/extdata/example.vcf.gz is generated following below code:
