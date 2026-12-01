@@ -1,6 +1,7 @@
 Package: loopQTL
-Title: Anchor-Restricted Loop QTL Mapping from Hi-C
-Version: 0.99.3
+Title: Identify SNPs Associated with Chromatin Interaction Signals Across
+    Samples
+Version: 0.99.4
 Authors@R: c(
     person("Rhie Lab at the University of Southern California",
         email = "rhielab@gmail.com", role = "cre"),
@@ -21,14 +22,12 @@ Authors@R: c(
         comment = "pilot grant"),
     person("USC Norris Comprehensive Cancer Center", role = "fnd",
         comment = "pilot grant"))
-Description: Maps chromatin loop QTLs by testing whether genotype at a loop's
-    anchors associates with the loop's contact strength across samples. Reads
-    .hic files via strawr, builds an exact-coordinate consensus loop set,
-    normalizes contact strength across samples via band-wise quantile
-    normalization in the style of BNBC (implemented on top of
-    preprocessCore), and runs anchor-restricted SNP-by-loop regressions with
-    MatrixEQTL. Intra-chromosomal loops only; no FDR or lead-SNP selection
-    (left to the user).
+Description: loopQTL identifies SNPs associated with chromatin interaction
+    signals across samples. It provides a complete analysis workflow, including
+    functions for annotation and visualization of results. It implements a
+    band-wise joint normalization approach (referenced from Brant et al, Brief
+    Bioinform, 2024) that systematically tests the association between variants
+    and their anchored loops.
 URL: https://github.com/rhielab/loopQTL
 BugReports: https://github.com/rhielab/loopQTL/issues
 License: GPL-3 + file LICENSE

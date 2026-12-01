@@ -1,8 +1,49 @@
 # loopQTL
 
-loopQTL identifies SNPs associated with chromatin interaction signals across samples. It implements a band-wise joint normalization approach (referenced from Brant et al, Brief Bioinform, 2024) that systematically tests the association between variants and their anchored loops, together with downstream functions for annotation and visualization for the user’s convenience.
+loopQTL is an R package which identifies SNPs associated with chromatin interaction signals across samples. It provides a complete analysis workflow, including functions for annotation and visualization of results. It implements a band-wise joint normalization approach (referenced from Brant et al, Brief Bioinform, 2024) that systematically tests the association between variants and their anchored loops.
 
-## Pipeline overview
+## [Package documentation and vignette](https://bioconductor.org/packages/loopQTL)
+
+# Acquiring and installing loopQTL
+
+R 4.6 or a newer version is required.
+
+On recent versions of Ubuntu, successful installation may require several additional packages. They can be installed by running the following command in a terminal:
+
+`sudo apt-get install r-base-dev libcurl4-openssl-dev libfreetype-dev libfribidi-dev libfontconfig-dev libharfbuzz-dev libtiff-dev libxml2-dev libssl-dev`
+
+No dependencies other than R are required on macOS or Windows.
+
+Two versions of this package are available.
+
+To install the stable version from Bioconductor, start R and run:
+
+```r
+## Install BiocManager, which is required to install packages from Bioconductor
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+
+BiocManager::install("loopQTL")
+```
+
+The development version containing the most recent updates is available from [our GitHub repository](https://github.com/rhielab/loopQTL).
+To install the development version from GitHub, start R and run:
+
+```r
+## Install prerequisite packages to install the development version from GitHub
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+if (!requireNamespace("remotes", quietly = TRUE)) {
+    install.packages("remotes")
+}
+
+BiocManager::install(version = "devel")
+BiocManager::install("rhielab/loopQTL")
+```
+
+## Workflow overview
 
 <img src="man/figures/loopQTL_schematic.png"/>
 
@@ -26,33 +67,6 @@ runQTL()            -> targeted tabix VCF read of anchor SNPs, then MatrixEQTL
 ```
 
 A single `loopQTL` S4 object is threaded through all functions; sample order is an invariant so matrices always stay aligned.
-
-## Install
-
-Bioconductor + CRAN dependencies:
-
-``` r
-if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install(c(
-  "strawr", "preprocessCore",
-  "GenomicRanges", "IRanges", "InteractionSet",
-  "S4Vectors", "VariantAnnotation", "Rsamtools",
-  "SummarizedExperiment", "BiocParallel", "rtracklayer"
-))
-install.packages(c("MatrixEQTL", "data.table", "ggplot2", "scales"))
-```
-
-`PCAForQTL` (used for auto-selecting phenotype PCs as covariates) is GitHub-only:
-
-``` r
-remotes::install_github("heatherjzhou/PCAForQTL")
-```
-
-Then install `loopQTL`:
-
-``` r
-remotes::install_github("rhielab/loopQTL")
-```
 
 ## Quick start
 
@@ -143,5 +157,3 @@ p <- loopQTLplotSnpWindow(
 )
 ggplot2::ggsave("rs123456_snp_window.pdf", p, width = 8, height = 8)
 ```
-
-GPLv3. See [LICENSE](LICENSE).
